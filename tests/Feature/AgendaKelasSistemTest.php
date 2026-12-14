@@ -290,11 +290,15 @@ test('kelas yang sedang PKL mempertahankan arsip pra-PKL namun otomatis berubah 
     $kalender = app(KalenderPekanService::class);
     $pemberitahuan = app(\App\Services\PemberitahuanService::class);
 
-    // 0 kolom agenda kosong di masa PKL, 0 tanggungan KM, Wali Kelas, maupun Guru yang mengajar di kelas tsb
+    // 0 kolom agenda kosong di masa PKL, 0 tanggungan KM, Wali Kelas, maupun Guru selama masa PKL (2026-11-02 s.d. 2026-11-17)
     expect($kalender->deteksiAgendaKosong($kelas, Carbon::parse('2026-11-02'), Carbon::parse('2026-11-17'))->isEmpty())->toBeTrue();
     expect($pemberitahuan->tanggunganBelumMengisi($km->fresh())->isEmpty())->toBeTrue();
     expect($pemberitahuan->tanggunganBelumMengisi($wali->fresh())->filter(fn ($i) => str_contains($i['id'], 'wali'))->isEmpty())->toBeTrue();
-    expect($pemberitahuan->tanggunganBelumMengisi($guru->fresh())->filter(fn ($i) => str_contains($i['judul'], 'XII GIM'))->isEmpty())->toBeTrue();
+    expect(
+        $pemberitahuan->tanggunganBelumMengisi($guru->fresh())
+            ->filter(fn ($i) => str_contains($i['judul'], 'XII GIM') && str_contains($i['id'], '2026-11-'))
+            ->isEmpty(),
+    )->toBeTrue();
 
     // Jadwal mapel asli di database TIDAK hilang, namun di Home otomatis tampil sebagai blok PKL
     expect(\App\Models\Jadwal::where('kelas_id', $kelas->id)->count())->toBeGreaterThan(0);
@@ -404,4 +408,59 @@ test('guru tidak bisa mengisi agenda kelas pada kelas yang tidak diajar oleh gur
         ->assertForbidden();
 
     expect(AgendaKelas::where('kelas_id', $kelasTidakDiajar->id)->exists())->toBeFalse();
+});
+
+test('pemberitahuan guru tetap menagih pertemuan pekan kemarin yang belum diisi beserta nomor pertemuan ke-N', function () {
+    $admin = User::where('email', 'admin@smkn1kawali.sch.id')->firstOrFail();
+    $guru = User::where('email', 'guru@smkn1kawali.sch.id')->firstOrFail(); // Yanto Supriyanto (mengajar XII GIM Selasa Pekan Ganjil)
+    $kelas = Kelas::where('nama', 'XII GIM')->firstOrFail();
+
+    $jadwalSelasaGanjil = Jadwal::where('kelas_id', $kelas->id)
+        ->where('guru_id', $guru->guru->id)
+        ->where('hari', 2)
+        ->where('pekan', 'ganjil')
+        ->firstOrFail();
+
+    // Atur tanggal mulai hitung tagihan agenda per 2026-09-07 (Senin Pekan Ganjil)
+    $this->actingAs($admin)
+        ->post('/pengaturan-akademik/sistem', ['tanggal_mulai_tagihan_agenda' => '2026-09-07'])
+        ->assertRedirect();
+
+    // Uji pada Selasa pekan berikutnya (2026-09-15, Pekan Genap):
+    // Slot Selasa pekan kemarin (2026-09-08, Pekan Ganjil) belum diisi -> harus tetap muncul di notifikasi & dashboard!
+    Carbon::setTestNow(Carbon::parse('2026-09-15 10:00:00'));
+
+    $pemberitahuan = app(\App\Services\PemberitahuanService::class);
+    $tanggungan = $pemberitahuan->tanggunganBelumMengisi($guru);
+    $itemPekanLalu = $tanggungan->firstWhere('id', "wajib-guru-{$jadwalSelasaGanjil->id}-2026-09-08");
+
+    expect($itemPekanLalu)->not->toBeNull()
+        ->and($itemPekanLalu['judul'])->toContain('Pertemuan ke-1')
+        ->and($itemPekanLalu['pesan'])->toContain('Pekan Sebelumnya');
+
+    // Beranda & Halaman Agenda Mengajar guru dengan parameter slot langsung terbuka normal
+    $this->actingAs($guru)->get('/dashboard')->assertOk();
+    $this->actingAs($guru)
+        ->get("/agenda-kelas?kelas_id={$kelas->id}&tanggal=2026-09-08&jadwal_id={$jadwalSelasaGanjil->id}")
+        ->assertOk();
+
+    // Setelah guru melengkapi materi pekan kemarin, tagihan tersebut otomatis hilang!
+    $this->actingAs($guru)
+        ->post('/agenda-kelas', [
+            'kelas_id' => $kelas->id,
+            'jadwal_id' => $jadwalSelasaGanjil->id,
+            'mata_pelajaran_id' => $jadwalSelasaGanjil->mata_pelajaran_id,
+            'tanggal' => '2026-09-08',
+            'jam_ke_mulai' => $jadwalSelasaGanjil->jam_ke_mulai,
+            'jam_ke_selesai' => $jadwalSelasaGanjil->jam_ke_selesai,
+            'status' => 'terisi',
+            'pokok_bahasan' => 'Materi pertemuan ke-1 pekan kemarin dilengkapi',
+            'paraf_otomatis' => true,
+        ])
+        ->assertRedirect();
+
+    $tanggunganSetelahIsi = $pemberitahuan->tanggunganBelumMengisi($guru->fresh());
+    expect($tanggunganSetelahIsi->firstWhere('id', "wajib-guru-{$jadwalSelasaGanjil->id}-2026-09-08"))->toBeNull();
+
+    Carbon::setTestNow();
 });

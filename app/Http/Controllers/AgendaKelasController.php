@@ -9,6 +9,7 @@ use App\Models\Guru;
 use App\Models\Jadwal;
 use App\Models\Kelas;
 use App\Models\MataPelajaran;
+use App\Models\PengaturanSistem;
 use App\Models\Semester;
 use App\Services\KalenderPekanService;
 use Carbon\Carbon;
@@ -67,6 +68,15 @@ class AgendaKelasController extends Controller
             : ($request->filled('kelas_id') ? $request->integer('kelas_id') : null);
 
         $cari = $request->string('cari')->toString();
+        $jadwalTerpilihId = $request->filled('jadwal_id') ? $request->integer('jadwal_id') : null;
+
+        // Evaluasi pertemuan guru (untuk label Pertemuan ke-N & daftar tunggungan pekan sebelumnya)
+        $evaluasiGuru = null;
+        if ($user->peran === Peran::Guru && $user->guru && $semester) {
+            $mulaiTagihan = PengaturanSistem::tanggalMulaiTagihanAgenda($semester) ?? now()->copy()->startOfWeek();
+            $evaluasiGuru = $this->kalender->evaluasiPertemuanGuru($user->guru, $mulaiTagihan, now(), $semester);
+        }
+        $pertemuanMap = $evaluasiGuru['pertemuan_map'] ?? [];
 
         $query = AgendaKelas::query()
             ->when($kelasId, fn ($q) => $q->where('kelas_id', $kelasId))
@@ -102,6 +112,7 @@ class AgendaKelasController extends Controller
             'kelas_id' => $a->kelas_id,
             'kelas' => $a->kelas?->nama ?? '-',
             'jadwal_id' => $a->jadwal_id,
+            'pertemuan_ke' => $a->jadwal_id ? ($pertemuanMap[$a->tanggal->toDateString().'|'.$a->jadwal_id] ?? null) : null,
             'mata_pelajaran_id' => $a->mata_pelajaran_id,
             'mata_pelajaran' => $a->mataPelajaran?->nama ?? '-',
             'guru_id' => $a->guru_id,
@@ -147,10 +158,11 @@ class AgendaKelasController extends Controller
                 ->get()
                 ->keyBy('jadwal_id');
 
+            $tglStr = $tanggal->toDateString();
             $slotJadwal = $qSlot->get()
                 ->reject(fn (Jadwal $j) => $j->kelas?->sedangPklPada($tanggal) ?? false)
                 ->values()
-                ->map(function (Jadwal $j) use ($agendaHariItu) {
+                ->map(function (Jadwal $j) use ($agendaHariItu, $pertemuanMap, $tglStr) {
                 /** @var AgendaKelas|null $existing */
                 $existing = $agendaHariItu->get($j->id);
                 $sudahIsiMateri = $existing !== null && ($existing->pokok_bahasan !== null || $existing->diparaf_pada !== null);
@@ -165,6 +177,7 @@ class AgendaKelasController extends Controller
                     'guru' => $j->guru?->nama ?? '-',
                     'jam_ke_mulai' => $j->jam_ke_mulai,
                     'jam_ke_selesai' => $j->jam_ke_selesai,
+                    'pertemuan_ke' => $pertemuanMap[$tglStr.'|'.$j->id] ?? null,
                     'sudah_diisi' => $sudahIsiMateri,
                     'ditandai_wali' => $existing !== null && ! $sudahIsiMateri,
                     'status_saat_ini' => $existing?->status,
@@ -172,9 +185,18 @@ class AgendaKelasController extends Controller
             });
         }
 
+        $tunggunganSebelumnya = $evaluasiGuru
+            ? $evaluasiGuru['tunggakan']
+                ->reject(fn (array $t) => $t['adalah_hari_ini'])
+                ->take(20)
+                ->values()
+            : collect();
+
         return Inertia::render('agenda/index', [
             'daftarAgenda' => $daftarAgenda,
             'slotJadwal' => $slotJadwal,
+            'tunggunganSebelumnya' => $tunggunganSebelumnya,
+            'jadwalTerpilihId' => $jadwalTerpilihId,
             'daftarKelas' => $user->peran === Peran::Siswa && $kelasSiswaId
                 ? $daftarKelas->where('id', $kelasSiswaId)->values()
                 : $daftarKelas,
