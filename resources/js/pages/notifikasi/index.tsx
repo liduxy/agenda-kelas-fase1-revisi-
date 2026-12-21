@@ -28,7 +28,7 @@ export default function NotifikasiPage({ tanggungan = [], notifikasi }: Props) {
             <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-2xl font-bold">Pemberitahuan & Tanggungan Pengisian</h1>
+                        <h1 className="page-title">Pemberitahuan & Tanggungan Pengisian</h1>
                         <p className="text-sm text-muted-foreground">
                             Daftar kewajiban agenda / absensi yang belum Anda isi serta riwayat pengingat sistem
                         </p>

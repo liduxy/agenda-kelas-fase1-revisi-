@@ -92,7 +92,7 @@ export default function Profile() {
                             Unggah Paraf / Tanda Tangan Digital (PNG transparan disarankan)
                         </Label>
                         {auth.user.url_tanda_tangan && (
-                            <div className="rounded-md border bg-white p-3 w-fit">
+                            <div className="w-fit rounded-xl border border-border/70 bg-card p-3">
                                 <img
                                     src={auth.user.url_tanda_tangan}
                                     alt="Tanda tangan saat ini"

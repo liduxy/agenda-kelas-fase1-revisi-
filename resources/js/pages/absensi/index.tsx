@@ -70,7 +70,7 @@ export default function AbsensiSiswaPage({
             <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-2xl font-bold">Absensi Harian Siswa</h1>
+                        <h1 className="page-title">Absensi Harian Siswa</h1>
                         <p className="text-sm text-muted-foreground">
                             {kelasTerpilih ? `Kelas ${kelasTerpilih.nama}` : 'Pilih kelas'} &bull; {tanggal.label}
                             {!bolehInput && ' • Mode Lihat Saja'}

@@ -62,7 +62,7 @@ export default function KelasDetailPage({ kelas, anggota, filter }: Props) {
 
             <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
                 <div>
-                    <h1 className="text-2xl font-bold">Anggota Kelas {kelas.nama}</h1>
+                    <h1 className="page-title">Anggota Kelas {kelas.nama}</h1>
                     <p className="text-sm text-muted-foreground">
                         {kelas.program} {kelas.konsentrasi ? `(${kelas.konsentrasi})` : ''} &bull; Wali Kelas: {kelas.wali_kelas ?? '-'} &bull; Tahun Pelajaran {kelas.tahun_ajaran}
                     </p>

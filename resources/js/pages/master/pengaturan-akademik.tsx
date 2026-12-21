@@ -46,7 +46,7 @@ export default function PengaturanAkademikPage({ tahunAjaran, mataPelajaran, pen
 
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div>
-                    <h1 className="text-2xl font-bold">Pengaturan Akademik, Akun & Impor Excel</h1>
+                    <h1 className="page-title">Pengaturan Akademik, Akun & Impor Excel</h1>
                     <p className="text-sm text-muted-foreground">
                         Kelola semester, tautan Aplikasi PKL, impor massal Excel/CSV, mata pelajaran, dan akun pimpinan/admin
                     </p>

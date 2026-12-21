@@ -251,14 +251,15 @@ export default function AgendaKelasPage({
         <>
             <Head title={adalahGuru ? 'Agenda Mengajar Saya' : 'Agenda Kelas'} />
 
-            <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-5 p-4 md:p-7">
                 {/* Header */}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-bold">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div className="space-y-1.5">
+                        <span className="eyebrow">Agenda Pembelajaran</span>
+                        <h1 className="page-title">
                             {adalahGuru ? 'Agenda Mengajar Saya' : 'Agenda Kelas'}
                         </h1>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="page-subtitle max-w-3xl">
                             {adalahGuru
                                 ? `Pilih jadwal hari ini atau tunggungan pertemuan sebelumnya lalu isi materi pembelajaran — ${statusTanggal.label} (Pekan ${statusTanggal.pekan})`
                                 : `Catatan kemajuan pembelajaran — ${statusTanggal.label} (Pekan ${statusTanggal.pekan})`}

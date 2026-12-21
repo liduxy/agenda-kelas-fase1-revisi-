@@ -160,16 +160,16 @@ export default function Welcome({
         <>
             <Head title="Jadwal PBM — SMK Negeri 1 Kawali" />
 
-            <div className="min-h-screen bg-muted/30 text-foreground">
+            <div className="min-h-screen bg-background bg-paper-grid text-foreground">
                 {/* Header Publik */}
-                <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur print:hidden">
+                <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-md print:hidden">
                     <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
                         <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm ring-1 ring-primary/25">
                                 <GraduationCap className="h-5 w-5" />
                             </div>
                             <div>
-                                <div className="text-base font-bold leading-tight">
+                                <div className="text-[15px] font-semibold tracking-tight leading-tight">
                                     SMK Negeri 1 Kawali — Jadwal PBM & Buku Agenda Kelas
                                 </div>
                                 <div className="text-xs text-muted-foreground">
@@ -181,11 +181,12 @@ export default function Welcome({
                         <div className="flex items-center gap-2">
                             <Badge
                                 variant={hariIni.pekan === 'genap' ? 'default' : 'secondary'}
-                                className="px-3 py-1 text-xs font-semibold"
+                                className="gap-1.5 px-3 py-1 text-[11px] font-semibold tracking-wide uppercase"
                             >
+                                <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
                                 {hariIni.pekan === 'libur'
                                     ? 'Hari Libur'
-                                    : `Minggu Ini: PEKAN ${hariIni.pekan.toUpperCase()}`}
+                                    : `Minggu Ini: Pekan ${hariIni.pekan}`}
                             </Badge>
                             <Button size="sm" variant="outline" onClick={() => window.print()}>
                                 <Printer className="mr-1.5 h-4 w-4" /> Cetak
@@ -210,7 +211,7 @@ export default function Welcome({
                     </div>
                 </header>
 
-                <main className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-5 md:px-6">
+                <main className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-6 md:px-6">
                     {/* Ringkasan Singkat Terkorelasi */}
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
                         <Card>

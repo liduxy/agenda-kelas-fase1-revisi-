@@ -78,7 +78,7 @@ export default function RekapWaliKelasPage({ daftarKelas, rekap, pengingat, bole
             <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-2xl font-bold">Rekap Wali Kelas & Audit Pengawas</h1>
+                        <h1 className="page-title">Rekap Wali Kelas & Audit Pengawas</h1>
                         <p className="text-sm text-muted-foreground">
                             Sinkronisasi agenda kelas & absensi harian (rekap 1 bulan dan 3 bulan)
                         </p>

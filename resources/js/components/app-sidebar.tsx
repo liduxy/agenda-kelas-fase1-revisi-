@@ -99,10 +99,14 @@ export function AppSidebar() {
 
     return (
         <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
+            <SidebarHeader className="gap-2.5 px-3 pt-3">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton
+                            size="lg"
+                            asChild
+                            className="h-11 rounded-xl px-1.5 hover:bg-sidebar-accent/40 active:bg-sidebar-accent/40"
+                        >
                             <Link href="/dashboard" prefetch>
                                 <AppLogo />
                             </Link>
@@ -110,17 +114,18 @@ export function AppSidebar() {
                     </SidebarMenuItem>
                 </SidebarMenu>
                 {semesterAktif && (
-                    <div className="px-2 pb-1 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-                        {semesterAktif.label}
+                    <div className="mx-1 flex items-center gap-2 rounded-xl border border-sidebar-border/70 bg-sidebar-accent/40 px-2.5 py-2 text-[11px] text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary ring-3 ring-primary/15" />
+                        <span className="truncate font-medium">{semesterAktif.label}</span>
                     </div>
                 )}
             </SidebarHeader>
 
-            <SidebarContent>
+            <SidebarContent className="px-1 py-1">
                 <NavMain items={navUtama} />
             </SidebarContent>
 
-            <SidebarFooter>
+            <SidebarFooter className="border-t border-sidebar-border/70 p-2.5">
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
